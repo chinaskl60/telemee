@@ -117,7 +117,36 @@ function mi_tema_limpio_comment_template( $comment, $args, $depth ) {
         <article id="comment-<?php comment_ID(); ?>" class="comment-body">
             
             <div class="comment-content">
-                <?php comment_text(); ?>
+                <?php
+                // Primero, mostramos los metadatos personalizados si existen.
+                $quien_era = get_comment_meta( get_comment_ID(), 'quien_era', true );
+                // El slug se guarda en el meta del comentario, pero para mostrarlo, buscamos el nombre del término.
+                $tipo_denuncia_slug = get_comment_meta( get_comment_ID(), 'tipo_denuncia_slug', true );
+                $tipo_denuncia_nombre = '';
+                if ( ! empty( $tipo_denuncia_slug ) ) {
+                    $term = get_term_by( 'slug', $tipo_denuncia_slug, 'tipo_denuncia' );
+                    if ( $term && ! is_wp_error( $term ) ) {
+                        $tipo_denuncia_nombre = $term->name;
+                    }
+                }
+
+                if ( ! empty( $quien_era ) || ! empty( $tipo_denuncia_nombre ) ) :
+                ?>
+                <div class="comment-meta-fields">
+                    <?php if ( ! empty( $quien_era ) ) : ?>
+                        <div class="comment-meta-field meta-quien-era"><span class="comment-label"><?php esc_html_e( 'Reportado como:', 'tema-denuncias-limpio' ); ?></span> <span class="comment-value"><?php echo esc_html( $quien_era ); ?></span></div>
+                    <?php endif; ?>
+
+                    <?php if ( ! empty( $tipo_denuncia_nombre ) ) : ?>
+                        <div class="comment-meta-field meta-tipo-denuncia"><span class="comment-label"><?php esc_html_e( 'Tipo de denuncia:', 'tema-denuncias-limpio' ); ?></span> <span class="comment-value"><?php echo esc_html( $tipo_denuncia_nombre ); ?></span></div>
+                    <?php endif; ?>
+                </div>
+                <?php
+                endif;
+
+                // Luego, mostramos el texto principal del comentario.
+                comment_text();
+                ?>
             </div>
 
             <footer class="comment-meta">
